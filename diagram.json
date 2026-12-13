@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "author": "pill-reminder",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-lcd1602", "id": "lcd1", "top": -180, "left": 20, "attrs": { "pins": "i2c" } },
+    { "type": "wokwi-ds1307", "id": "rtc1", "top": 20, "left": 320, "attrs": {} },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": 170, "left": 320, "attrs": { "volume": "0.1" } },
+    { "type": "wokwi-led", "id": "led1", "top": 250, "left": 40, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 290, "left": 40, "attrs": { "value": "220" } },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": 260, "left": 160, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "btn2", "top": 260, "left": 240, "attrs": { "color": "yellow" } }
+  ],
+  "connections": [
+    ["uno:A4", "lcd1:SDA", "green", []],
+    ["uno:A5", "lcd1:SCL", "purple", []],
+    ["uno:5V", "lcd1:VCC", "red", []],
+    ["uno:GND.2", "lcd1:GND", "black", []],
+
+    ["uno:A4", "rtc1:SDA", "green", []],
+    ["uno:A5", "rtc1:SCL", "purple", []],
+    ["uno:5V", "rtc1:5V", "red", []],
+    ["uno:GND.2", "rtc1:GND", "black", []],
+
+    ["uno:8", "bz1:2", "orange", []],
+    ["uno:GND.1", "bz1:1", "black", []],
+
+    ["uno:9", "r1:1", "blue", []],
+    ["r1:2", "led1:A", "blue", []],
+    ["led1:C", "uno:GND.1", "black", []],
+
+    ["uno:2", "btn1:1.l", "green", []],
+    ["btn1:2.l", "uno:GND.1", "black", []],
+
+    ["uno:3", "btn2:1.l", "gold", []],
+    ["btn2:2.l", "uno:GND.1", "black", []]
+  ],
+  "dependencies": {}
+}
