@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pill Reminder - Project Report</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #14211d;
+    --muted: #5a6b66;
+    --card: #f3f8f6;
+    --line: #d5e3de;
+    --accent: #0e7a5f;
+    --todo-bg: #fff4c2;
+    --todo-fg: #6b5200;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101816;
+      --fg: #e6f1ed;
+      --muted: #9db1aa;
+      --card: #172421;
+      --line: #2a3d38;
+      --accent: #4cc9a4;
+      --todo-bg: #4a3d0a;
+      --todo-fg: #ffe38a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 48px 16px 40px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding: 0; }
+  header h1 { margin: 0 0 8px; font-size: 2rem; }
+  header p { margin: 0; opacity: .92; }
+  nav { border-bottom: 1px solid var(--line); background: var(--card); }
+  nav .wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 10px 16px; font-size: .92rem; }
+  nav a { color: var(--accent); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  main { padding: 24px 0 64px; }
+  section { margin-top: 36px; }
+  h2 { font-size: 1.4rem; margin: 0 0 10px; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+  h3 { font-size: 1.05rem; margin: 18px 0 6px; }
+  p, li { color: var(--fg); }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--card); }
+  .table-scroll { overflow-x: auto; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; }
+  code { background: var(--card); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; }
+  .todo { background: var(--todo-bg); color: var(--todo-fg); padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+  figure { margin: 16px 0; }
+  figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+  figcaption { font-size: .88rem; color: var(--muted); margin-top: 4px; }
+  .links a { color: var(--accent); font-weight: 600; }
+  svg text { fill: var(--fg); font-family: system-ui, sans-serif; }
+  svg .box { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+  svg .arrow { stroke: var(--accent); stroke-width: 2; fill: none; }
+  svg .lbl { font-size: 12px; fill: var(--muted); }
+  svg .name { font-size: 15px; font-weight: 700; }
+  footer { border-top: 1px solid var(--line); padding: 18px 0; color: var(--muted); font-size: .88rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Pill Reminder</h1>
+    <p>An Arduino Uno based medicine reminder, simulated in Wokwi</p>
+    <p style="margin-top:10px">Author: Göktuğ Kepez</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#problem">Problem</a>
+    <a href="#goals">Goals</a>
+    <a href="#hardware">Hardware</a>
+    <a href="#design">Design</a>
+    <a href="#code">Software</a>
+    <a href="#results">Results</a>
+    <a href="#risks">Risks</a>
+    <a href="#future">Future work</a>
+    <a href="#links">Links</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="problem">
+  <h2>1. Problem</h2>
+  <p>Many people take medicine on a fixed daily schedule, and forgetting a dose or taking it late can reduce the effect of the treatment. Phone alarms are easy to dismiss and do not record whether the dose was actually taken. A dedicated reminder device gives a clear signal at the right time and keeps a simple record of what happened.</p>
+</section>
+
+<section id="goals">
+  <h2>2. Goals</h2>
+  <ul>
+    <li>Keep accurate time with a real-time clock (RTC).</li>
+    <li>Support several medicines, each with its own daily time.</li>
+    <li>Alert the user with sound (buzzer) and light (LED) and show the medicine name on an LCD.</li>
+    <li>Let the user confirm the dose or snooze the alarm with two buttons.</li>
+    <li>Mark a dose as missed if the user does not respond after several snoozes.</li>
+    <li>Log every event (alarm, taken, snoozed, missed) over the Serial port.</li>
+  </ul>
+</section>
+
+<section id="hardware">
+  <h2>3. Hardware</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Part</th><th>Purpose</th><th>Connection</th></tr></thead>
+    <tbody>
+      <tr><td>Arduino Uno</td><td>Microcontroller</td><td>-</td></tr>
+      <tr><td>DS1307 RTC</td><td>Keeps the current time and date</td><td>I2C: A4 (SDA), A5 (SCL), 5V, GND</td></tr>
+      <tr><td>LCD 1602 with I2C backpack</td><td>Shows time, next medicine and messages</td><td>I2C: A4 (SDA), A5 (SCL), 5V, GND</td></tr>
+      <tr><td>Buzzer</td><td>Sound alarm</td><td>D8 and GND</td></tr>
+      <tr><td>Red LED + 220 &Omega; resistor</td><td>Visual alarm</td><td>D9 through resistor to GND</td></tr>
+      <tr><td>Green push button</td><td>"Taken" confirmation</td><td>D2 to GND (internal pull-up)</td></tr>
+      <tr><td>Yellow push button</td><td>"Snooze"</td><td>D3 to GND (internal pull-up)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">The RTC and the LCD share the same I2C bus (SDA on A4, SCL on A5). The LCD uses address <code>0x27</code>.</p>
+
+  <figure>
+    <img src="circuit.png" alt="Wokwi circuit diagram of the pill reminder">
+    <figcaption>Figure 1. Circuit in Wokwi.</figcaption>
+  </figure>
+</section>
+
+<section id="design">
+  <h2>4. System design</h2>
+  <p>The program is a small state machine with three states. In <code>IDLE</code> it shows the clock and checks the medicine schedule once per loop. When a scheduled time is reached it enters <code>ALARM</code>. In <code>ALARM</code> the buzzer and LED blink every 400 ms until the user presses a button or 30 seconds pass. A snooze moves the system to <code>SNOOZED</code> for a fixed time, then the alarm repeats. After the maximum number of snoozes the dose is logged as missed.</p>
+
+  <figure>
+    <svg viewBox="0 0 720 200" role="img" aria-label="State machine with states IDLE, ALARM and SNOOZED" width="100%">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--accent)"/>
+        </marker>
+      </defs>
+      <rect class="box" x="20" y="70" width="140" height="60" rx="10"/>
+      <text class="name" x="90" y="105" text-anchor="middle">IDLE</text>
+      <rect class="box" x="290" y="70" width="140" height="60" rx="10"/>
+      <text class="name" x="360" y="105" text-anchor="middle">ALARM</text>
+      <rect class="box" x="560" y="70" width="140" height="60" rx="10"/>
+      <text class="name" x="630" y="105" text-anchor="middle">SNOOZED</text>
+
+      <line class="arrow" x1="160" y1="88" x2="288" y2="88" marker-end="url(#ah)"/>
+      <text class="lbl" x="224" y="80" text-anchor="middle">scheduled time</text>
+
+      <line class="arrow" x1="290" y1="114" x2="162" y2="114" marker-end="url(#ah)"/>
+      <text class="lbl" x="224" y="136" text-anchor="middle">taken / missed</text>
+
+      <line class="arrow" x1="430" y1="88" x2="558" y2="88" marker-end="url(#ah)"/>
+      <text class="lbl" x="494" y="80" text-anchor="middle">snooze / timeout</text>
+
+      <line class="arrow" x1="560" y1="114" x2="432" y2="114" marker-end="url(#ah)"/>
+      <text class="lbl" x="494" y="136" text-anchor="middle">snooze time over</text>
+    </svg>
+    <figcaption>Figure 2. State machine of the firmware.</figcaption>
+  </figure>
+
+  <h3>Main parameters</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Constant</th><th>Value</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>SNOOZE_MS</code></td><td>20 s (demo), 5 min (real use)</td><td>Pause after a snooze</td></tr>
+      <tr><td><code>ALARM_TIMEOUT_MS</code></td><td>30 s</td><td>Auto-snooze when nobody answers</td></tr>
+      <tr><td><code>MAX_SNOOZE</code></td><td>3</td><td>Snoozes before a dose is marked missed</td></tr>
+      <tr><td><code>DEMO_MODE</code></td><td>true / false</td><td>Schedules two alarms 1 and 3 minutes after start for quick demonstrations</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="code">
+  <h2>5. Software</h2>
+  <p>The firmware is written in Arduino C++ and uses two libraries: <code>RTClib</code> for the DS1307 and <code>LiquidCrystal I2C</code> for the display. The buzzer and the LED are driven without blocking delays during the alarm (timing with <code>millis()</code>), so the buttons stay responsive. Buttons use <code>INPUT_PULLUP</code> with a short software debounce.</p>
+  <p>The medicine list is a simple table in the code:</p>
+<pre><code>Med meds[] = {
+  {"Aspirin",     8,  0, -1},
+  {"Vitamin D",  14, 30, -1},
+  {"Antibiotic", 21,  0, -1}
+};</code></pre>
+  <p>Each entry stores the name, the hour and minute, and the last day it rang, which prevents the same alarm from repeating within the same day. The full source is in the repository (<code>sketch.ino</code>).</p>
+</section>
+
+<section id="results">
+  <h2>6. Results</h2>
+  <p>The simulation was tested with the following scenarios:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Scenario</th><th>Action</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td>Idle</td><td>Start the simulation</td><td>LCD shows time/date, then the next medicine time and name</td></tr>
+      <tr><td>Alarm</td><td>Wait for the scheduled time</td><td>Buzzer and LED blink, LCD shows "MEDICINE TIME!" and the name, Serial logs <code>ALARM</code></td></tr>
+      <tr><td>Dose taken</td><td>Press the green button</td><td>Alarm stops, LCD shows "Dose taken!", Serial logs <code>TAKEN</code></td></tr>
+      <tr><td>Snooze</td><td>Press the yellow button</td><td>Alarm stops, LCD shows "Snoozed...", alarm repeats after the snooze time, Serial logs <code>SNOOZED</code></td></tr>
+      <tr><td>Missed dose</td><td>Ignore the alarm</td><td>After 3 snoozes the LCD shows "DOSE MISSED!" and Serial logs <code>MISSED</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <img src="lcd-idle.png" alt="LCD showing the time and the next medicine">
+    <figcaption>Figure 3. Idle screen.</figcaption>
+  </figure>
+  <figure>
+    <img src="lcd-alarm.png" alt="LCD showing the medicine time alarm">
+    <figcaption>Figure 4. Alarm screen.</figcaption>
+  </figure>
+  <figure>
+    <img src="serial-log.png" alt="Serial monitor with the event log">
+    <figcaption>Figure 5. Serial event log.</figcaption>
+  </figure>
+</section>
+
+<section id="risks">
+  <h2>7. Risks and limitations</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation / note</th></tr></thead>
+    <tbody>
+      <tr><td>RTC drift or power loss</td><td>Alarms ring at the wrong time</td><td>A coin-cell battery keeps the DS1307 running on real hardware; the time can be re-synchronised</td></tr>
+      <tr><td>User does not hear the buzzer</td><td>Missed dose</td><td>LED and LCD message as a second signal; automatic repeat through snooze</td></tr>
+      <tr><td>Wrong schedule in the code</td><td>Wrong time of intake</td><td>Schedule is easy to read in one table; a user interface would reduce mistakes</td></tr>
+      <tr><td>Event log is lost on reset</td><td>No history</td><td>Log is printed to Serial; storing it in EEPROM or an SD card is future work</td></tr>
+      <tr><td>Not a medical device</td><td>-</td><td>This is a learning prototype and must not replace professional medical advice or certified devices</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="future">
+  <h2>8. Future work</h2>
+  <ul>
+    <li>Set medicine times with buttons or a keypad instead of editing the code</li>
+    <li>Store the event log in EEPROM or on an SD card</li>
+    <li>Wi-Fi notifications to a phone or a caregiver using an ESP32</li>
+    <li>Pill box with a sensor that detects when the compartment is opened</li>
+    <li>Low-stock warning when the number of remaining pills is small</li>
+  </ul>
+</section>
+
+<section id="links">
+  <h2>9. Links</h2>
+  <ul class="links">
+    <li>Wokwi simulation: <a href="https://wokwi.com/projects/483336054975776769">https://wokwi.com/projects/483336054975776769</a></li>
+    <li>GitHub repository: <a href="https://github.com/gkkepez/pill-reminder">https://github.com/gkkepez/pill-reminder</a></li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Pill Reminder project report. Göktuğ Kepez, December 2026.</div>
+</footer>
+
+</body>
+</html>
