@@ -3,7 +3,7 @@
 A small embedded system that reminds a person to take their medicine on time. It reads the current time from a real-time clock (RTC), shows the schedule on an LCD, and sounds a buzzer and blinks an LED when a dose is due. The user confirms the dose with a button, or snoozes the alarm. Every event is logged to the Serial Monitor.
 
 - **Live simulation (Wokwi):** [WOKWI LINK HERE]
-- **Project report (GitHub Pages):** [GITHUB PAGES LINK HERE]
+- **Project report (GitHub Pages):** https://gkkepez.github.io/pill-reminder/
 - **Author:** Göktuğ Kepez
 
 ## Features
@@ -61,9 +61,8 @@ pill-reminder/
 ├── diagram.json      Wokwi circuit
 ├── libraries.txt     Wokwi libraries
 ├── README.md
-└── docs/
-    ├── index.html    Project report (GitHub Pages)
-    └── images/       Screenshots used in the report
+├── index.html        Project report (GitHub Pages)
+└── *.png             Screenshots used in the report
 ```
 
 ## Limitations
